@@ -199,7 +199,7 @@ class IndianUrbanDataEngine:
                 else "Normal Surface Flux"
             ),
             "source": "CPCB Real-Time Noise Monitoring Grid & IMD Boundary Observations",
-            "data_status": "live",
+            "data_status": reading.get("data_status", "reference"),
         }
 
 

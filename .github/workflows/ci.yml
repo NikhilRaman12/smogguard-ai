@@ -35,7 +35,7 @@ jobs:
       - name: Run Backend Unit, Boundary, Security & Provenance Suites
         env:
           DEMO_MODE: "true"
-          SECRET_KEY: "ci-test-secret-key-at-least-32-chars-long"
+          JWT_SECRET_KEY: "ci-test-secret-key-at-least-32-chars-long"
           DATABASE_URL: "sqlite+aiosqlite:///./test_ci.db"
           WAQI_API_TOKEN: "demo"
           GEMINI_API_KEY: "ci-mock-key"

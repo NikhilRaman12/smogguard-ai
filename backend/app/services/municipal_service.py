@@ -136,7 +136,7 @@ def get_city_hotspots(city: str = "Hyderabad", domain: str = "all") -> dict[str,
 
 
 def get_city_water_quality(city: str = "Hyderabad") -> dict[str, Any]:
-    """Return hydrological water quality assessments per CPCB classifications."""
+    """Return hydrological water quality reference assessments per CPCB classifications."""
     sampled_at = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
     water_bodies = [
         {
@@ -150,8 +150,8 @@ def get_city_water_quality(city: str = "Hyderabad") -> dict[str, Any]:
             "bod_mgl": 7.8,
             "cod_mgl": 38.0,
             "eutrophication_risk": "Moderate",
-            "source": "TSPCB Lake Water Monitoring Cell & CPCB NWMP Grid",
-            "data_status": "live",
+            "source": "TSPCB Lake Water Monitoring Cell & CPCB NWMP Grid (Reference Baseline)",
+            "data_status": "reference",
             "last_sampled": sampled_at,
         },
         {
@@ -165,8 +165,8 @@ def get_city_water_quality(city: str = "Hyderabad") -> dict[str, Any]:
             "bod_mgl": 18.5,
             "cod_mgl": 72.0,
             "eutrophication_risk": "Critical (Microcystis Algal Bloom Alert)",
-            "source": "HMDA / TSPCB Continuous Lake Bio-Telemetry",
-            "data_status": "live",
+            "source": "HMDA / TSPCB Continuous Lake Bio-Telemetry (Reference Baseline)",
+            "data_status": "reference",
             "last_sampled": sampled_at,
         },
         {
@@ -180,8 +180,8 @@ def get_city_water_quality(city: str = "Hyderabad") -> dict[str, Any]:
             "bod_mgl": 34.0,
             "cod_mgl": 110.0,
             "eutrophication_risk": "Severe Anoxia",
-            "source": "National River Conservation Directorate (NRCD) / CPCB",
-            "data_status": "live",
+            "source": "National River Conservation Directorate / CPCB (Reference Baseline)",
+            "data_status": "reference",
             "last_sampled": sampled_at,
         },
     ]

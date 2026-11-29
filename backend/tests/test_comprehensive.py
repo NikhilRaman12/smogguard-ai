@@ -283,3 +283,40 @@ async def test_gemini_rest_uses_header_not_query_param_and_falls_back(monkeypatc
     assert model == "gemini-3.1-flash-lite"
     assert all("?key=" not in u for u in seen_urls)
     assert all(h.get("x-goog-api-key") == "test-secret-key" for h in seen_headers)
+
+
+def test_write_idor_blocked_on_chat_post(client: TestClient) -> None:
+    foreign_conv_id = str(uuid.uuid4())
+    resp = client.post(
+        "/api/v1/assistant/chat",
+        json={"message": "Inject into foreign chat", "conversation_id": foreign_conv_id},
+    )
+    assert resp.status_code == 404
+
+
+def test_settings_singleton_cached() -> None:
+    from app.config import get_settings
+
+    assert get_settings() is get_settings()
+    assert get_settings().jwt_secret_key == get_settings().jwt_secret_key
+
+
+def test_municipal_water_provenance_not_falsely_live(client: TestClient) -> None:
+    resp = client.get("/api/v1/municipal/water?city=Hyderabad")
+    assert resp.status_code == 200
+    readings = resp.json()["readings"]
+    assert len(readings) >= 3
+    assert all(r["data_status"] == "reference" for r in readings)
+
+
+def test_multiturn_chat_forwards_conversation_history(client: TestClient) -> None:
+    r1 = client.post("/api/v1/assistant/chat", json={"message": "Hello, check Delhi AQI"})
+    assert r1.status_code == 200
+    conv_id = r1.json()["conversation_id"]
+
+    r2 = client.post(
+        "/api/v1/assistant/chat",
+        json={"message": "What indoor hacks help?", "conversation_id": conv_id},
+    )
+    assert r2.status_code == 200
+    assert r2.json()["conversation_id"] == conv_id

@@ -201,6 +201,7 @@ async def chat_assistant(
 ):
     """Interact with the Gemini-powered LangChain Multi-Tool Intelligence Assistant."""
     conv_id = payload.conversation_id
+    conversation_history: list[dict[str, Any]] = []
     if not conv_id:
         conv = Conversation(user_id=current_user.id, title=payload.message[:40])
         db.add(conv)
@@ -212,7 +213,27 @@ async def chat_assistant(
         try:
             conv_uuid = uuid.UUID(conv_id) if isinstance(conv_id, str) else conv_id
         except (ValueError, TypeError):
-            conv_uuid = conv_id
+            raise HTTPException(status_code=404, detail="Conversation not found or access denied.")
+
+        conv_query = select(Conversation).where(
+            Conversation.id == conv_uuid,
+            Conversation.user_id == current_user.id,
+        )
+        conv = (await db.execute(conv_query)).scalar_one_or_none()
+        if not conv:
+            raise HTTPException(status_code=404, detail="Conversation not found or access denied.")
+
+        history_query = (
+            select(Message)
+            .where(Message.conversation_id == conv_uuid)
+            .order_by(Message.created_at.asc())
+        )
+        prior_msgs = (await db.execute(history_query)).scalars().all()
+        conversation_history = [
+            {"role": m.role, "content": m.content}
+            for m in prior_msgs
+            if m.content
+        ]
 
     # Persist user message
     user_msg = Message(
@@ -236,6 +257,7 @@ async def chat_assistant(
     result = await intelligence_service.chat(
         message=payload.message,
         user_context=user_context,
+        conversation_history=conversation_history,
     )
 
     # Persist assistant message

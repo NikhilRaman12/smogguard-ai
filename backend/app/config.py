@@ -4,6 +4,7 @@ SmogGuard AI — Application Configuration
 Loads all configuration from environment variables using pydantic-settings.
 """
 
+from functools import lru_cache
 import secrets
 from pydantic_settings import BaseSettings
 from pydantic import Field
@@ -82,6 +83,7 @@ class Settings(BaseSettings):
         return self.waqi_api_token
 
 
+@lru_cache
 def get_settings() -> Settings:
     """Return a cached Settings instance."""
     return Settings()
